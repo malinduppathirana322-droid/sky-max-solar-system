@@ -119,8 +119,19 @@ async function logoutUser(){
 
 function showPage(id){
  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
- document.getElementById(id).classList.add("active");
-}
+
+ const page = document.getElementById(id);
+ if(page) page.classList.add("active");
+
+ const customers = document.getElementById("customersManagement");
+
+ if(customers){
+   customers.style.display = (id === "customers") ? "block" : "none";
+ }
+
+ if(id === "customers"){
+   loadCustomers();
+ }
 
 db.auth.getSession().then(async({data})=>{
  if(data.session) await checkProfile(data.session.user);
