@@ -2,97 +2,158 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SKY MAX SOLAR | Management System</title>
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background: #f1f5f9;
-      color: #172554;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-    }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: white;
-      padding: 35px 28px;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0,0,0,.08);
-      text-align: center;
-    }
-    .logo {
-      width: 65px;
-      height: 65px;
-      margin: 0 auto 15px;
-      border-radius: 16px;
-      background: #facc15;
-      color: #172554;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 25px;
-      font-weight: bold;
-    }
-    h1 { font-size: 23px; margin: 8px 0; }
-    .subtitle { color: #64748b; font-size: 14px; margin-bottom: 28px; }
-    label {
-      display: block;
-      text-align: left;
-      font-size: 14px;
-      font-weight: bold;
-      margin: 15px 0 7px;
-    }
-    input {
-      width: 100%;
-      padding: 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-size: 15px;
-    }
-    button {
-      width: 100%;
-      margin-top: 22px;
-      padding: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #172554;
-      color: white;
-      font-size: 16px;
-      font-weight: bold;
-    }
-    .footer { margin-top: 25px; color: #94a3b8; font-size: 12px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKY MAX SOLAR | Management System</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #0b1f45, #164e87);
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.login-box {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 35px 28px;
+  border-radius: 18px;
+  box-shadow: 0 15px 40px rgba(0,0,0,0.25);
+  text-align: center;
+}
+
+.logo {
+  background: #facc15;
+  color: #102a56;
+  width: 75px;
+  height: 75px;
+  border-radius: 18px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: auto auto 18px;
+  font-size: 30px;
+  font-weight: bold;
+}
+
+h1 {
+  color: #102a56;
+  font-size: 25px;
+  margin-bottom: 8px;
+}
+
+.subtitle {
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 30px;
+}
+
+label {
+  display: block;
+  text-align: left;
+  color: #263b59;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  margin-bottom: 20px;
+  font-size: 15px;
+}
+
+input:focus {
+  outline: 2px solid #facc15;
+  border-color: #facc15;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 9px;
+  background: #102a56;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #1d4e89;
+}
+
+.footer {
+  margin-top: 25px;
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+</style>
 </head>
+
 <body>
-  <main class="login-card">
-    <div class="logo">SM</div>
-    <h1>SKY MAX SOLAR</h1>
-    <p class="subtitle">Company Management System</p>
 
-    <form id="loginForm">
-      <label for="email">Email Address</label>
-      <input id="email" type="email" placeholder="Enter your email" required>
+<div class="login-box">
 
-      <label for="password">Password</label>
-      <input id="password" type="password" placeholder="Enter your password" required>
+  <div class="logo">SM</div>
 
-      <button type="submit">Sign In</button>
-    </form>
+  <h1>SKY MAX SOLAR</h1>
 
-    <p class="footer">© 2026 SKY MAX SOLAR. All rights reserved.</p>
-  </main>
-  <script>
-    document.getElementById("loginForm").addEventListener("submit", function(event) {
-      event.preventDefault();
-      alert("Login connection will be configured in the next step.");
-    });
-  </script>
+  <p class="subtitle">
+    Company Management System
+  </p>
+
+  <form id="loginForm">
+
+    <label>Email Address</label>
+    <input
+      type="email"
+      id="email"
+      placeholder="Enter your email"
+      required
+    >
+
+    <label>Password</label>
+    <input
+      type="password"
+      id="password"
+      placeholder="Enter your password"
+      required
+    >
+
+    <button type="submit">SIGN IN</button>
+
+  </form>
+
+  <p class="footer">
+    © 2026 SKY MAX SOLAR<br>
+    All Rights Reserved
+  </p>
+
+</div>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit", function(e) {
+  e.preventDefault();
+  alert("Login system is being configured. Please try again later.");
+});
+</script>
+
 </body>
 </html>
