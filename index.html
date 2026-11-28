@@ -126,5 +126,126 @@ db.auth.getSession().then(async({data})=>{
  if(data.session) await checkProfile(data.session.user);
 });
 </script>
+ <style>
+.customers-page {
+  padding: 20px;
+  color: #222;
+}
+.customer-card {
+  background: white;
+  padding: 15px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+.customer-card input {
+  width: 100%;
+  padding: 12px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.customer-card button {
+  background: #16834a;
+  color: white;
+  padding: 12px;
+  border: 0;
+  border-radius: 6px;
+}
+</style>
+
+<div id="customersManagement" class="customers-page" style="display:none">
+  <h2>Customers Management</h2>
+  <div class="customer-card">
+    <h3>Add New Customer</h3>
+    <input id="customerName" placeholder="Full Name">
+    <input id="customerNIC" placeholder="NIC Number">
+    <input id="customerPhone" placeholder="Phone Number">
+    <input id="customerAddress" placeholder="Address">
+    <input id="customerEmail" type="email" placeholder="Email">
+    <button onclick="addCustomer()">Save Customer</button>
+    <p id="customerMessage"></p>
+  </div>
+  <div class="customer-card">
+    <h3>Customer List</h3>
+    <input id="customerSearch" placeholder="Search Customer"
+      oninput="loadCustomers()">
+    <div id="customerList">Loading...</div>
+  </div>
+</div>
+
+<script>
+async function addCustomer() {
+  const name = document.getElementById("customerName").value.trim();
+  const nic = document.getElementById("customerNIC").value.trim();
+  const phone = document.getElementById("customerPhone").value.trim();
+  const address = document.getElementById("customerAddress").value.trim();
+  const email = document.getElementById("customerEmail").value.trim();
+  const msg = document.getElementById("customerMessage");
+
+  if (!name || !phone) {
+    msg.textContent = "Name and Phone are required.";
+    return;
+  }
+
+  const { error } = await db.from("customers").insert([{
+    customer_code: "CUS-" + Date.now(),
+    full_name: name,
+    nic_number: nic || null,
+    phone: phone,
+    address: address || null
+  }]);
+
+  if (error) {
+    msg.textContent = error.message;
+    return;
+  }
+
+  msg.textContent = "Customer saved successfully!";
+  ["customerName","customerNIC","customerPhone",
+   "customerAddress","customerEmail"].forEach(id =>
+    document.getElementById(id).value = ""
+  );
+  loadCustomers();
+}
+
+async function loadCustomers() {
+  const list = document.getElementById("customerList");
+  if (!list) return;
+
+  const search = document.getElementById("customerSearch").value.trim();
+
+  let query = db.from("customers")
+    .select("customer_code,full_name,nic_number,phone,address")
+    .order("created_at", { ascending: false });
+
+  if (search) {
+    query = query.ilike("full_name", "%" + search + "%");
+  }
+
+  const { data, error } = await query;
+
+  if (error) {
+    list.textContent = error.message;
+    return;
+  }
+
+  list.innerHTML = "";
+  if (!data.length) {
+    list.textContent = "No customers found.";
+    return;
+  }
+
+  data.forEach(customer => {
+    const item = document.createElement("div");
+    item.className = "customer-card";
+    item.textContent =
+      customer.customer_code + " | " +
+      customer.full_name + " | " +
+      customer.phone;
+    list.appendChild(item);
+  });
+}
+</script>
 </body>
 </html>
