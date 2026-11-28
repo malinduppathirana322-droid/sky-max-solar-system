@@ -2,123 +2,127 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>SKY MAX SOLAR | Dashboard</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SKY MAX SOLAR</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;background:#f3f6fa;color:#172033}
-header{height:65px;background:#102b50;color:white;display:flex;align-items:center;padding:0 20px;justify-content:space-between}
-.brand{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:20px}
-.logo{background:#f5c400;color:#102b50;padding:9px;border-radius:8px}
-.layout{display:flex;min-height:calc(100vh - 65px)}
-aside{width:230px;background:#102b50;padding:18px 12px;color:white}
-aside button{width:100%;padding:13px;margin:3px 0;border:0;background:transparent;color:#dce8f5;text-align:left;border-radius:7px;font-size:15px;cursor:pointer}
-aside button:hover,aside button.active{background:#f5c400;color:#102b50}
-main{padding:25px;width:100%;overflow:auto}
-h1{margin-top:0;font-size:27px}
-.muted{color:#718096}
-.cards{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:15px;margin:22px 0}
-.card{background:white;padding:20px;border-radius:12px;box-shadow:0 2px 10px #0000000b}
-.card p{color:#718096;margin:0 0 12px}
-.card h2{margin:0;font-size:27px;color:#102b50}
-.panel{background:white;padding:20px;border-radius:12px;margin-top:18px}
-table{width:100%;border-collapse:collapse}
-th,td{text-align:left;padding:13px;border-bottom:1px solid #e8edf3}
-th{color:#718096}
+body{margin:0;font-family:Arial;background:#f2f5f9;color:#172b45}
+header{background:#102b50;color:white;padding:18px;font-size:21px;font-weight:bold}
+.login{background:white;width:90%;max-width:400px;margin:70px auto;padding:25px;border-radius:12px;box-shadow:0 3px 15px #ccc}
+input{width:100%;padding:13px;margin:10px 0;border:1px solid #ccc;border-radius:6px}
+button{padding:12px;border:0;border-radius:6px;background:#f2c400;color:#102b50;font-weight:bold;cursor:pointer}
+.login button{width:100%}
+#app{display:none}
+.layout{display:flex;min-height:90vh}
+nav{width:220px;background:#102b50;padding:12px}
+nav button{display:block;width:100%;margin:5px 0;text-align:left;background:transparent;color:white}
+nav button:hover{background:#f2c400;color:#102b50}
+main{padding:25px;flex:1}
+.card{background:white;padding:20px;border-radius:10px;margin:12px 0}
 .page{display:none}
 .page.active{display:block}
-.action{background:#102b50;color:white;border:0;border-radius:7px;padding:11px 16px;cursor:pointer}
-@media(max-width:750px){
-.layout{display:block}
-aside{width:100%;display:grid;grid-template-columns:repeat(2,1fr)}
-aside button{font-size:13px;padding:10px}
-main{padding:15px}
-.cards{grid-template-columns:repeat(2,minmax(120px,1fr))}
-}
+#message{color:#c0392b}
+@media(max-width:650px){.layout{display:block}nav{width:100%}main{padding:15px}}
 </style>
 </head>
 <body>
-<header>
-<div class="brand"><span class="logo">SM</span> SKY MAX SOLAR</div>
-<div>Company Management System</div>
-</header>
 
+<header>☀ SKY MAX SOLAR</header>
+
+<div id="login" class="login">
+<h2>Staff Login</h2>
+<p>Login to your account</p>
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loginUser()">LOGIN</button>
+<p id="message"></p>
+</div>
+
+<div id="app">
 <div class="layout">
-<aside>
-<button class="active" onclick="showPage('dashboard',this)">Dashboard</button>
-<button onclick="showPage('customers',this)">Customers</button>
-<button onclick="showPage('loans',this)">Loans</button>
-<button onclick="showPage('guarantors',this)">Guarantors</button>
-<button onclick="showPage('payments',this)">Payments</button>
-<button onclick="showPage('documents',this)">Loan Documents</button>
-<button onclick="showPage('reports',this)">Reports</button>
-<button onclick="showPage('staff',this)">Staff Management</button>
-<button onclick="showPage('settings',this)">Settings</button>
-</aside>
+<nav>
+<button onclick="showPage('dashboard')">Dashboard</button>
+<button onclick="showPage('customers')">Customers</button>
+<button onclick="showPage('loans')">Loans</button>
+<button onclick="showPage('guarantors')">Guarantors</button>
+<button onclick="showPage('payments')">Payments</button>
+<button onclick="showPage('documents')">Loan Documents</button>
+<button onclick="showPage('reports')">Reports</button>
+<button onclick="showPage('staff')">Staff Management</button>
+<button onclick="showPage('settings')">Settings</button>
+<button onclick="logoutUser()">Logout</button>
+</nav>
 
 <main>
+<p>Logged in as: <b id="userRole"></b></p>
+
 <section id="dashboard" class="page active">
-<h1>Dashboard</h1>
-<p class="muted">Welcome to SKY MAX SOLAR Management System</p>
-<div class="cards">
-<div class="card"><p>Total Customers</p><h2>0</h2></div>
-<div class="card"><p>Active Loans</p><h2>0</h2></div>
-<div class="card"><p>Total Loan Amount</p><h2>Rs. 0</h2></div>
-<div class="card"><p>Payments Received</p><h2>Rs. 0</h2></div>
-</div>
-<div class="panel">
-<h3>Recent Loan Activities</h3>
-<table><tr><th>Customer</th><th>Loan Amount</th><th>Status</th></tr>
-<tr><td colspan="3">No loan activities yet</td></tr></table>
-</div>
+<h2>Dashboard</h2>
+<div class="card">Total Customers: 0</div>
+<div class="card">Active Loans: 0</div>
+<div class="card">Total Loan Amount: Rs. 0</div>
+<div class="card">Payments Received: Rs. 0</div>
 </section>
 
-<section id="customers" class="page">
-<h1>Customers</h1><p class="muted">Manage customer information</p>
-<div class="panel"><button class="action">+ Add Customer</button><p>No customers added yet.</p></div>
-</section>
-
-<section id="loans" class="page">
-<h1>Loans</h1><p class="muted">Manage customer loans</p>
-<div class="panel"><button class="action">+ Create Loan</button><p>No loans added yet.</p></div>
-</section>
-
-<section id="guarantors" class="page">
-<h1>Guarantors</h1><p class="muted">Manage two guarantors for each loan</p>
-<div class="panel">No guarantors added yet.</div>
-</section>
-
-<section id="payments" class="page">
-<h1>Payments</h1><p class="muted">Record and track loan payments</p>
-<div class="panel"><button class="action">+ Add Payment</button><p>No payments recorded yet.</p></div>
-</section>
-
-<section id="documents" class="page">
-<h1>Loan Documents</h1>
-<div class="panel">Customer NIC, photographs, guarantor NIC copies, signatures and loan agreements.</div>
-</section>
-
-<section id="reports" class="page">
-<h1>Reports</h1><div class="panel">Loan and payment reports will appear here.</div>
-</section>
-
-<section id="staff" class="page">
-<h1>Staff Management</h1><div class="panel">Admin and Staff account management.</div>
-</section>
-
-<section id="settings" class="page">
-<h1>Settings</h1><div class="panel">Company settings and system preferences.</div>
-</section>
+<section id="customers" class="page"><h2>Customers</h2><div class="card">Customer management</div></section>
+<section id="loans" class="page"><h2>Loans</h2><div class="card">Loan management</div></section>
+<section id="guarantors" class="page"><h2>Guarantors</h2><div class="card">Guarantor management</div></section>
+<section id="payments" class="page"><h2>Payments</h2><div class="card">Payment management</div></section>
+<section id="documents" class="page"><h2>Loan Documents</h2><div class="card">Document management</div></section>
+<section id="reports" class="page"><h2>Reports</h2><div class="card">Reports</div></section>
+<section id="staff" class="page"><h2>Staff Management</h2><div class="card">Staff management</div></section>
+<section id="settings" class="page"><h2>Settings</h2><div class="card">Company settings</div></section>
 </main>
+</div>
 </div>
 
 <script>
-function showPage(id,button){
-document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('aside button').forEach(b=>b.classList.remove('active'));
-button.classList.add('active');
+const SUPABASE_URL = "9e226ba1-e9b8-4ee5-bba9-c360f69cce9e";
+const SUPABASE_KEY = "sb_publishable_LFnQFBnv_nHsfXE6zT2QPw_uhrj-V1P";
+
+const db = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+async function loginUser(){
+ const email=document.getElementById("email").value.trim();
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("message");
+ msg.textContent="Checking login...";
+
+ const {data,error}=await db.auth.signInWithPassword({email,password});
+ if(error){msg.textContent=error.message;return;}
+
+ await checkProfile(data.user);
 }
+
+async function checkProfile(user){
+ const {data,error}=await db.from("profiles")
+ .select("full_name,role").eq("id",user.id).single();
+
+ if(error || !data){
+  await db.auth.signOut();
+  document.getElementById("message").textContent="User role not found. Contact Admin.";
+  return;
+ }
+
+ document.getElementById("userRole").textContent=data.role;
+ document.getElementById("login").style.display="none";
+ document.getElementById("app").style.display="block";
+}
+
+async function logoutUser(){
+ await db.auth.signOut();
+ location.reload();
+}
+
+function showPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+}
+
+db.auth.getSession().then(async({data})=>{
+ if(data.session) await checkProfile(data.session.user);
+});
 </script>
 </body>
 </html>
