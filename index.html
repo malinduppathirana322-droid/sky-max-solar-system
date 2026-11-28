@@ -94,7 +94,8 @@ async function loginUser(){
 
  await checkProfile(data.user);
 }
-
+document.getElementById("message").textContent =
+"Profile Error: " + (error ? error.message : "Profile not found");
 async function checkProfile(user){
  const {data,error}=await db.from("profiles")
  .select("full_name,role").eq("id",user.id).single();
