@@ -100,8 +100,9 @@ async function checkProfile(user){
  .select("full_name,role").eq("id",user.id).single();
 
  if(error || !data){
+  document.getElementById("message").textContent =
+    "Profile Error: " + (error ? error.message : "No profile found");
   await db.auth.signOut();
-  document.getElementById("message").textContent="User role not found. Contact Admin.";
   return;
  }
 
