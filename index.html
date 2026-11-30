@@ -485,5 +485,159 @@ db.auth.onAuthStateChange((event,session)=>{
 });
 checkSession();
 </script>
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SKY MAX SOLAR | Loan Management</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#102a43;--blue:#1769aa;--gold:#f5b700;--bg:#f3f6fa;--white:#fff;--red:#c62828;--green:#16834a;--muted:#667085}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:#17212f}
+header{background:var(--navy);color:#fff;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:20px;margin:0}header small{color:#dbeafe}
+button{border:0;border-radius:8px;padding:10px 14px;background:var(--blue);color:#fff;font-weight:600;cursor:pointer}
+button.secondary{background:#e7edf5;color:#18324b}button.danger{background:var(--red)}button.gold{background:var(--gold);color:#17212f}
+main{max-width:1200px;margin:20px auto;padding:0 14px}.panel,.stat{background:#fff;border-radius:12px;padding:17px;box-shadow:0 2px 10px #102a4310;margin-bottom:16px}
+.hidden{display:none!important}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}
+.stat span{color:var(--muted);font-size:13px}.stat strong{display:block;font-size:25px;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}nav button{background:#dce7f2;color:#18324b}nav button.active{background:var(--blue);color:#fff}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccd5df;border-radius:8px;margin:6px 0 12px;font:inherit;background:#fff}
+label{font-size:13px;font-weight:700;color:#344054}form .grid{gap:10px}
+h2{font-size:18px;margin:0 0 14px}h3{font-size:16px;margin:0 0 10px}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:650px}th,td{text-align:left;padding:10px;border-bottom:1px solid #e8edf2;font-size:13px}th{background:#f7f9fc}
+.badge{display:inline-block;border-radius:20px;padding:4px 8px;font-size:12px;font-weight:700}.due{background:#fff0c2;color:#815600}.over{background:#ffe0e0;color:#a11}.ok{background:#d9f6e5;color:#11643a}
+.alert{padding:12px;border-radius:8px;margin:8px 0;background:#fff0c2;color:#694900}.alert.overdue{background:#ffe0e0;color:#9b1c1c}
+.actions{display:flex;gap:6px;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.login{max-width:420px;margin:8vh auto}
+footer{text-align:center;color:#788596;padding:20px;font-size:12px}
+@media(max-width:600px){header h1{font-size:17px}.panel{padding:13px}main{margin:12px auto}}
+</style>
+</head>
+<body>
+<header><div><h1>SKY MAX SOLAR</h1><small>Customer & Loan Management System</small></div><button id="logoutBtn" class="secondary hidden" onclick="logout()">Log Out</button></header>
+<main>
+<section id="loginView" class="panel login">
+<h2>Admin Login</h2>
+<label>Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button style="width:100%" onclick="login()">Login</button><p id="loginMsg" class="muted"></p>
+</section>
+<section id="appView" class="hidden">
+<div class="grid">
+<div class="stat"><span>Total Customers</span><strong id="sCustomers">0</strong></div>
+<div class="stat"><span>Total Loans</span><strong id="sLoans">0</strong></div>
+<div class="stat"><span>Total Loan Amount</span><strong id="sTotal">Rs. 0</strong></div>
+<div class="stat"><span>Outstanding Balance</span><strong id="sBalance">Rs. 0</strong></div>
+<div class="stat"><span>Due Soon (next 14 days)</span><strong id="sDue">0</strong></div>
+<div class="stat"><span>Overdue Loans</span><strong id="sOverdue">0</strong></div>
+</div>
+<div class="panel"><h2>Loan Alerts</h2><div id="alerts" class="muted">No alerts.</div></div>
+<nav>
+<button class="active" data-tab="dashboard" onclick="showTab('dashboard',this)">Dashboard</button>
+<button data-tab="customers" onclick="showTab('customers',this)">Customers</button>
+<button data-tab="loans" onclick="showTab('loans',this)">Loans</button>
+<button data-tab="payments" onclick="showTab('payments',this)">Payments</button>
+<button data-tab="reports" onclick="showTab('reports',this)">Reports</button>
+</nav>
+<section id="tab-dashboard" class="tab panel"><h2>Dashboard</h2><p class="muted">Track customers, loan balances and six-month repayment due dates.</p></section>
+<section id="tab-customers" class="tab hidden">
+<div class="panel"><h2 id="customerFormTitle">Add Customer</h2><form id="customerForm" onsubmit="saveCustomer(event)">
+<input type="hidden" id="customerId">
+<div class="grid">
+<div><label>Customer Code *</label><input id="customerCode" required placeholder="e.g. CUS-001"></div>
+<div><label>Full Name *</label><input id="customerName" required></div>
+<div><label>Phone *</label><input id="customerPhone" required></div>
+<div><label>NIC Number</label><input id="customerNic"></div>
+<div><label>Email</label><input id="customerEmail" type="email"></div>
+<div><label>Address</label><input id="customerAddress"></div>
+</div><button type="submit">Save Customer</button> <button type="button" class="secondary" onclick="resetCustomer()">Clear</button><p id="customerMsg" class="muted"></p>
+</form></div>
+<div class="panel"><h2>Customer List</h2><input id="customerSearch" placeholder="Search name, code, phone or NIC" oninput="renderCustomers()"><div class="tablewrap"><table><thead><tr><th>Code</th><th>Name</th><th>Phone</th><th>NIC</th><th>Actions</th></tr></thead><tbody id="customerRows"></tbody></table></div></div>
+</section>
+<section id="tab-loans" class="tab hidden">
+<div class="panel"><h2 id="loanFormTitle">Add Loan</h2><form id="loanForm" onsubmit="saveLoan(event)">
+<input type="hidden" id="loanId">
+<div class="grid">
+<div><label>Customer *</label><select id="loanCustomer" required></select></div>
+<div><label>Loan Amount (Rs.) *</label><input id="loanAmount" type="number" min="1" step="0.01" required></div>
+<div><label>Loan Issue Date *</label><input id="loanDate" type="date" required></div>
+<div><label>Due Date (6 months later)</label><input id="loanDue" type="date" required></div>
+</div><p class="muted">Due date is automatically set to six months after the issue date. You can adjust it if needed. No interest or late penalty is calculated.</p>
+<button type="submit">Save Loan</button> <button type="button" class="secondary" onclick="resetLoan()">Clear</button><p id="loanMsg" class="muted"></p>
+</form></div>
+<div class="panel"><h2>Loan List</h2><input id="loanSearch" placeholder="Search customer or loan status" oninput="renderLoans()"><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Loan Amount</th><th>Paid</th><th>Balance</th><th>Issue Date</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="loanRows"></tbody></table></div></div>
+</section>
+<section id="tab-payments" class="tab hidden">
+<div class="panel"><h2>Record Payment</h2><form id="paymentForm" onsubmit="savePayment(event)">
+<div class="grid"><div><label>Loan *</label><select id="paymentLoan" required></select></div><div><label>Payment Amount (Rs.) *</label><input id="paymentAmount" type="number" min="0.01" step="0.01" required></div><div><label>Payment Date *</label><input id="paymentDate" type="date" required></div><div><label>Notes</label><input id="paymentNotes"></div></div>
+<button type="submit">Save Payment</button><p id="paymentMsg" class="muted"></p></form></div>
+<div class="panel"><h2>Payment History</h2><div class="tablewrap"><table><thead><tr><th>Customer</th><th>Amount</th><th>Date</th><th>Notes</th><th>Action</th></tr></thead><tbody id="paymentRows"></tbody></table></div></div>
+</section>
+<section id="tab-reports" class="tab hidden"><div class="panel"><h2>Reports</h2><p id="reportSummary"></p><button onclick="exportCsv()">Export Loan Report (CSV)</button></div></section>
+</section>
+</main><footer>SKY MAX SOLAR · Loan Management System</footer>
+<script>
+const SUPABASE_URL="https://hihphmwemwaawvieelfq.supabase.co";
+const SUPABASE_KEY="PASTE_YOUR_EXISTING_PUBLISHABLE_KEY_HERE";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let customers=[],loans=[],payments=[],currentUser=null;
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toISOString().slice(0,10);
+const money=n=>"Rs. "+Number(n||0).toLocaleString("en-LK",{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function addSixMonths(date){let d=new Date(date+"T12:00:00");let day=d.getDate();d.setMonth(d.getMonth()+6);if(d.getDate()<day)d.setDate(0);return d.toISOString().slice(0,10)}
+function say(id,msg){$(id).textContent=msg}
+async function login(){say("loginMsg","Signing in...");const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){say("loginMsg",error.message);return}currentUser=data.user;await startApp()}
+async function logout(){await db.auth.signOut();currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("logoutBtn").classList.add("hidden")}
+async function startApp(){$("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("logoutBtn").classList.remove("hidden");await loadAll()}
+async function checkSession(){const {data}=await db.auth.getSession();if(data.session){currentUser=data.session.user;await startApp()}}
+async function loadAll(){
+const [c,l,p]=await Promise.all([
+db.from("customers").select("*").order("created_at",{ascending:false}),
+db.from("loans").select("*,customers(full_name,customer_code)").order("created_at",{ascending:false}),
+db.from("loan_payments").select("*,loans(customer_id,customers(full_name,customer_code))").order("payment_date",{ascending:false})
+]);
+let err=[c.error,l.error,p.error].find(Boolean);if(err){alert("Database error: "+err.message);return}
+customers=c.data||[];loans=l.data||[];payments=p.data||[];renderAll()
+}
+function paidFor(loan){return payments.filter(p=>p.loan_id===loan.id).reduce((s,p)=>s+Number(p.payment_amount||0),0)}
+function balanceFor(loan){return Math.max(0,Number(loan.loan_amount||0)-paidFor(loan))}
+function loanStatus(loan){if(balanceFor(loan)<=0)return "Paid";if(loan.due_date<today())return "Overdue";return "Pending"}
+function renderAll(){renderStats();renderAlerts();renderCustomers();renderLoans();renderPayments();fillSelects();renderReports()}
+function renderStats(){
+let total=loans.reduce((s,l)=>s+Number(l.loan_amount||0),0),bal=loans.reduce((s,l)=>s+balanceFor(l),0);
+let due=loans.filter(l=>balanceFor(l)>0&&l.due_date>=today()&&l.due_date<=new Date(Date.now()+14*86400000).toISOString().slice(0,10)).length;
+let over=loans.filter(l=>balanceFor(l)>0&&l.due_date<today()).length;
+$("sCustomers").textContent=customers.length;$("sLoans").textContent=loans.length;$("sTotal").textContent=money(total);$("sBalance").textContent=money(bal);$("sDue").textContent=due;$("sOverdue").textContent=over
+}
+function renderAlerts(){
+let active=loans.filter(l=>balanceFor(l)>0).sort((a,b)=>a.due_date.localeCompare(b.due_date));
+let html=active.map(l=>{let name=l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"Customer";let diff=Math.ceil((new Date(l.due_date+"T00:00:00")-new Date(today()+"T00:00:00"))/86400000);if(diff<0)return `<div class="alert overdue"><b>OVERDUE:</b> ${esc(name)} — Balance ${money(balanceFor(l))} — Due ${esc(l.due_date)} (${Math.abs(diff)} days late)</div>`;if(diff<=14)return `<div class="alert"><b>DUE SOON:</b> ${esc(name)} — Balance ${money(balanceFor(l))} — Due ${esc(l.due_date)} (${diff===0?"Due today":diff+" days left"})</div>`;return ""}).filter(Boolean).join("");
+$("alerts").innerHTML=html||"No loans due within 14 days or overdue."
+}
+function renderCustomers(){let q=($("customerSearch")?.value||"").toLowerCase();$("customerRows").innerHTML=customers.filter(c=>[c.customer_code,c.full_name,c.phone,c.nic_number].join(" ").toLowerCase().includes(q)).map(c=>`<tr><td>${esc(c.customer_code)}</td><td>${esc(c.full_name)}</td><td>${esc(c.phone)}</td><td>${esc(c.nic_number||"")}</td><td><div class="actions"><button class="secondary" onclick="editCustomer('${c.id}')">Edit</button><button class="danger" onclick="deleteCustomer('${c.id}')">Delete</button></div></td></tr>`).join("")}
+function resetCustomer(){$("customerForm").reset();$("customerId").value="";$("customerFormTitle").textContent="Add Customer";say("customerMsg","")}
+async function saveCustomer(e){e.preventDefault();let id=$("customerId").value;let row={customer_code:$("customerCode").value.trim(),full_name:$("customerName").value.trim(),phone:$("customerPhone").value.trim(),nic_number:$("customerNic").value.trim()||null,email:$("customerEmail").value.trim()||null,address:$("customerAddress").value.trim()||null};let q=id?db.from("customers").update(row).eq("id",id):db.from("customers").insert(row);let {error}=await q;if(error){say("customerMsg",error.message);return}say("customerMsg","Customer saved.");resetCustomer();await loadAll()}
+function editCustomer(id){let c=customers.find(x=>x.id===id);if(!c)return;$("customerId").value=c.id;$("customerCode").value=c.customer_code;$("customerName").value=c.full_name;$("customerPhone").value=c.phone;$("customerNic").value=c.nic_number||"";$("customerEmail").value=c.email||"";$("customerAddress").value=c.address||"";$("customerFormTitle").textContent="Edit Customer";showTab("customers",document.querySelector('[data-tab="customers"]'))}
+async function deleteCustomer(id){if(loans.some(l=>l.customer_id===id)){alert("This customer has loans. Delete or settle related loans first.");return}if(!confirm("Delete this customer?"))return;let {error}=await db.from("customers").delete().eq("id",id);if(error)alert(error.message);else await loadAll()}
+function renderLoans(){let q=($("loanSearch")?.value||"").toLowerCase();$("loanRows").innerHTML=loans.filter(l=>{let n=l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"";return (n+" "+loanStatus(l)).toLowerCase().includes(q)}).map(l=>{let st=loanStatus(l),name=l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"Unknown";return `<tr><td>${esc(name)}</td><td>${money(l.loan_amount)}</td><td>${money(paidFor(l))}</td><td>${money(balanceFor(l))}</td><td>${esc(l.issue_date)}</td><td>${esc(l.due_date)} ${st==="Overdue"?' <span class="badge over">Overdue</span>':st==="Paid"?' <span class="badge ok">Paid</span>':` <span class="badge due">Pending</span>`}</td><td>${st}</td><td><div class="actions"><button class="secondary" onclick="editLoan('${l.id}')">Edit</button><button class="danger" onclick="deleteLoan('${l.id}')">Delete</button></div></td></tr>`}).join("")}
+function resetLoan(){$("loanForm").reset();$("loanId").value="";$("loanDate").value=today();$("loanDue").value=addSixMonths(today());$("loanFormTitle").textContent="Add Loan";say("loanMsg","")}
+async function saveLoan(e){e.preventDefault();let id=$("loanId").value,issue=$("loanDate").value;let row={customer_id:$("loanCustomer").value,loan_amount:Number($("loanAmount").value),interest_rate:0,issue_date:issue,due_date:$("loanDue").value,approval_status:"approved",approved_by:currentUser?.id||null,approved_at:new Date().toISOString(),status:"active"};let q=id?db.from("loans").update(row).eq("id",id):db.from("loans").insert({...row,paid_amount:0});let {error}=await q;if(error){say("loanMsg",error.message);return}say("loanMsg","Loan saved.");resetLoan();await loadAll()}
+function editLoan(id){let l=loans.find(x=>x.id===id);if(!l)return;$("loanId").value=l.id;$("loanCustomer").value=l.customer_id;$("loanAmount").value=l.loan_amount;$("loanDate").value=l.issue_date;$("loanDue").value=l.due_date;$("loanFormTitle").textContent="Edit Loan";showTab("loans",document.querySelector('[data-tab="loans"]'))}
+async function deleteLoan(id){if(payments.some(p=>p.loan_id===id)){alert("This loan has payments. Delete its payments first.");return}if(!confirm("Delete this loan?"))return;let {error}=await db.from("loans").delete().eq("id",id);if(error)alert(error.message);else await loadAll()}
+function fillSelects(){let opts=customers.map(c=>`<option value="${c.id}">${esc(c.full_name)} (${esc(c.customer_code)})</option>`).join("");$("loanCustomer").innerHTML=opts||'<option value="">Add a customer first</option>';let active=loans.filter(l=>balanceFor(l)>0);$("paymentLoan").innerHTML=active.map(l=>`<option value="${l.id}">${esc(l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"Customer")} — Balance ${money(balanceFor(l))}</option>`).join("")||'<option value="">No outstanding loans</option>';if(!$("loanDate").value)resetLoan();if(!$("paymentDate").value)$("paymentDate").value=today()}
+async function savePayment(e){e.preventDefault();let loan=loans.find(l=>l.id===$("paymentLoan").value);if(!loan)return say("paymentMsg","Select a loan.");let amount=Number($("paymentAmount").value);if(amount<=0||amount>balanceFor(loan))return say("paymentMsg","Payment must be greater than zero and cannot exceed the outstanding balance.");let row={loan_id:loan.id,payment_amount:amount,payment_date:$("paymentDate").value,payment_status:"paid",notes:$("paymentNotes").value.trim()||null};let {error}=await db.from("loan_payments").insert(row);if(error){say("paymentMsg",error.message);return}say("paymentMsg","Payment saved.");$("paymentForm").reset();$("paymentDate").value=today();await loadAll()}
+function renderPayments(){$("paymentRows").innerHTML=payments.map(p=>`<tr><td>${esc(p.loans?.customers?.full_name||customers.find(c=>c.id===loans.find(l=>l.id===p.loan_id)?.customer_id)?.full_name||"Customer")}</td><td>${money(p.payment_amount)}</td><td>${esc(p.payment_date)}</td><td>${esc(p.notes||"")}</td><td><button class="danger" onclick="deletePayment('${p.id}')">Delete</button></td></tr>`).join("")}
+async function deletePayment(id){if(!confirm("Delete this payment record? The outstanding balance will increase."))return;let {error}=await db.from("loan_payments").delete().eq("id",id);if(error)alert(error.message);else await loadAll()}
+function renderReports(){$("reportSummary").textContent=`Customers: ${customers.length} | Loans: ${loans.length} | Loan total: ${money(loans.reduce((s,l)=>s+Number(l.loan_amount||0),0))} | Outstanding: ${money(loans.reduce((s,l)=>s+balanceFor(l),0))}`}
+function exportCsv(){let rows=[["Customer","Loan Amount","Paid","Balance","Issue Date","Due Date","Status"],...loans.map(l=>[l.customers?.full_name||customers.find(c=>c.id===l.customer_id)?.full_name||"",l.loan_amount,paidFor(l),balanceFor(l),l.issue_date,l.due_date,loanStatus(l)])];let csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");let a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"}));a.download="sky-max-solar-loan-report.csv";a.click();URL.revokeObjectURL(a.href)}
+function showTab(tab,btn){document.querySelectorAll(".tab").forEach(x=>x.classList.add("hidden"));$("tab-"+tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(x=>x.classList.remove("active"));if(btn)btn.classList.add("active");if(tab==="loans"||tab==="payments")fillSelects()}
+$("loanDate").addEventListener("change",()=>{$("loanDue").value=addSixMonths($("loanDate").value)});
+db.auth.onAuthStateChange((_event,session)=>{if(session&&!currentUser){currentUser=session.user;startApp()}else if(!session&&currentUser){currentUser=null;$("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("logoutBtn").classList.add("hidden")}});
+checkSession();
+</script>
+</body>
+</html>
 </body>
 </html>
